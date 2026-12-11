@@ -25,8 +25,9 @@ function shouldPowerCat() {
 
 function render() {
   // หน้าเดโม (?demo) ใช้เงื่อนไขที่เตรียมไว้ URL ปกติเรียก shouldPowerCat() ที่นิสิตเติม
-  const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
   const nextPairPowered = state.catSeen && state.thirdCatSeen;
+  // วงพลังจากไอเท็มก็ต้องเห็นแมวทั้งสองตัวด้วย
+  const nextPowered = nextPairPowered && (demoMode ? state.catSeen && state.itemSeen : shouldPowerCat());
   catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   thirdCatStatus.textContent = state.thirdCatSeen ? 'พบแล้ว' : 'ยังไม่พบ';
@@ -61,9 +62,9 @@ function render() {
   } else if (state.thirdCatSeen) {
     message.textContent = 'พบการ์ดใบที่ 3 · แมวตัวใหม่มาแล้ว! 🐱';
   } else if (state.catSeen && state.itemSeen) {
-    message.textContent = 'พบทั้งสองใบแล้ว · เติม TODO ให้แมวตอบสนอง';
+    message.textContent = 'พบแมวสีส้มและไอเท็ม · ส่องแมวสีขาวด้วยเพื่อเปิดเอฟเฟกต์พลัง';
   } else if (state.catSeen) {
-    message.textContent = 'แมวรอไอเท็ม · ขยับการ์ดไอเท็มเข้ากล้อง';
+    message.textContent = 'แมวสีส้มรอเพื่อน · ส่องการ์ดแมวสีขาวเพื่อเปิดเอฟเฟกต์พลัง';
   } else if (state.itemSeen) {
     message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
   } else {
