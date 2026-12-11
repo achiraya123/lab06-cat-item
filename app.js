@@ -1,15 +1,17 @@
 const scene = document.querySelector('a-scene');
 const catTarget = document.querySelector('#cat-target');
 const itemTarget = document.querySelector('#item-target');
+const thirdCatTarget = document.querySelector('#third-cat-target');
 const catMotion = document.querySelector('#cat-motion');
 const powerRing = document.querySelector('#power-ring');
 const catStatus = document.querySelector('#cat-status');
 const itemStatus = document.querySelector('#item-status');
+const thirdCatStatus = document.querySelector('#third-cat-status');
 const message = document.querySelector('#message');
 
 const demoMode = new URLSearchParams(location.search).has('demo');
 // เก็บสถานะการ์ดแยกกัน ทำให้ส่องใบไหนก่อนก็ได้
-const state = { catSeen: false, itemSeen: false };
+const state = { catSeen: false, itemSeen: false, thirdCatSeen: false };
 let powered = false;
 
 function shouldPowerCat() {
@@ -23,6 +25,7 @@ function render() {
   const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
   catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
+  thirdCatStatus.textContent = state.thirdCatSeen ? 'พบแล้ว' : 'ยังไม่พบ';
 
   if (nextPowered !== powered) {
     powered = nextPowered;
@@ -42,6 +45,8 @@ function render() {
 
   if (powered) {
     message.textContent = 'ปลดล็อกพลังแมวขั้นสุดยอด! ⚡';
+  } else if (state.thirdCatSeen) {
+    message.textContent = 'พบการ์ดใบที่ 3 · แมวตัวใหม่มาแล้ว! 🐱';
   } else if (state.catSeen && state.itemSeen) {
     message.textContent = 'พบทั้งสองใบแล้ว · เติม TODO ให้แมวตอบสนอง';
   } else if (state.catSeen) {
@@ -49,7 +54,7 @@ function render() {
   } else if (state.itemSeen) {
     message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
   } else {
-    message.textContent = 'ส่องการ์ดแมวหรือการ์ดไอเท็ม';
+    message.textContent = 'ส่องการ์ดแมว การ์ดไอเท็ม หรือการ์ดแมวใบที่ 3';
   }
 }
 
@@ -69,6 +74,7 @@ function watchTarget(target, key) {
 
 watchTarget(catTarget, 'catSeen');
 watchTarget(itemTarget, 'itemSeen');
+watchTarget(thirdCatTarget, 'thirdCatSeen');
 scene.addEventListener('arReady', render);
 scene.addEventListener('arError', () => {
   message.textContent = 'เปิด AR ไม่ได้ · ตรวจสิทธิ์กล้องและพาธไฟล์ .mind';
