@@ -2,7 +2,9 @@ const scene = document.querySelector('a-scene');
 const catTarget = document.querySelector('#cat-target');
 const itemTarget = document.querySelector('#item-target');
 const thirdCatTarget = document.querySelector('#third-cat-target');
-const catMotion = document.querySelector('#cat-motion');
+const thirdCatMotion = document.querySelector('#third-cat-motion');
+const catPairPower = document.querySelector('#cat-pair-power');
+const thirdCatPairPower = document.querySelector('#third-cat-pair-power');
 const powerRing = document.querySelector('#power-ring');
 const catStatus = document.querySelector('#cat-status');
 const itemStatus = document.querySelector('#item-status');
@@ -13,6 +15,7 @@ const demoMode = new URLSearchParams(location.search).has('demo');
 // เก็บสถานะการ์ดแยกกัน ทำให้ส่องใบไหนก่อนก็ได้
 const state = { catSeen: false, itemSeen: false, thirdCatSeen: false };
 let powered = false;
+let pairPowered = false;
 
 function shouldPowerCat() {
   // TODO: แก้บรรทัด return false ด้านล่าง ให้ตรวจ state.catSeen และ state.itemSeen ด้วย &&
@@ -23,6 +26,7 @@ function shouldPowerCat() {
 function render() {
   // หน้าเดโม (?demo) ใช้เงื่อนไขที่เตรียมไว้ URL ปกติเรียก shouldPowerCat() ที่นิสิตเติม
   const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
+  const nextPairPowered = state.catSeen && state.thirdCatSeen;
   catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   thirdCatStatus.textContent = state.thirdCatSeen ? 'พบแล้ว' : 'ยังไม่พบ';
@@ -30,20 +34,29 @@ function render() {
   if (nextPowered !== powered) {
     powered = nextPowered;
     powerRing.setAttribute('visible', powered);
-    message.classList.toggle('powered', powered);
+  }
 
-    if (powered) {
-      catMotion.setAttribute('animation__power', {
-        property: 'position', from: '0 0 0', to: '0 0.12 0',
-        dur: 420, dir: 'alternate', loop: true, easing: 'easeInOutSine'
+  // เมื่อเห็นแมวทั้งคู่ ให้เฉพาะแมวสีขาวกระโดด และหยุดเมื่อหายไปหนึ่งใบ
+  if (nextPairPowered !== pairPowered) {
+    pairPowered = nextPairPowered;
+    catPairPower.setAttribute('visible', pairPowered);
+    thirdCatPairPower.setAttribute('visible', pairPowered);
+    if (pairPowered) {
+      thirdCatMotion.setAttribute('animation__jump', {
+        property: 'position', from: '0 0 0', to: '0 0.3 0',
+        dur: 380, dir: 'alternate', loop: true, easing: 'easeOutQuad'
       });
     } else {
-      catMotion.removeAttribute('animation__power');
-      catMotion.setAttribute('position', '0 0 0');
+      thirdCatMotion.removeAttribute('animation__jump');
+      thirdCatMotion.setAttribute('position', '0 0 0');
     }
   }
 
-  if (powered) {
+  message.classList.toggle('powered', powered || pairPowered);
+
+  if (pairPowered) {
+    message.textContent = 'พลังแมวคู่! ⚡ แมวสีขาวกระโดดรับพลัง!';
+  } else if (powered) {
     message.textContent = 'ปลดล็อกพลังแมวขั้นสุดยอด! ⚡';
   } else if (state.thirdCatSeen) {
     message.textContent = 'พบการ์ดใบที่ 3 · แมวตัวใหม่มาแล้ว! 🐱';
