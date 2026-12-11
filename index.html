@@ -1,98 +1,288 @@
+
 <!doctype html>
 <html lang="th">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>แมว AR กับการ์ดไอเท็ม</title>
-  <!-- โหลดตามลำดับ A-Frame สร้างฉาก 3D, MindAR ติดตามภาพ และ aframe-extras เล่นคลิปใน GLB -->
+
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/aframe-extras@7.2.0/dist/aframe-extras.loaders.min.js"></script>
+
   <style>
-    body { margin: 0; font: 1rem system-ui, sans-serif; }
-    .hud { position: fixed; inset: 12px 12px auto; z-index: 3; padding: 12px 16px;
-      border-radius: 12px; color: white; background: #182439eb; pointer-events: none; }
-    h1 { margin: 0 0 6px; font-size: 1.15rem; }
-    p { margin: 4px 0; }
-    .powered { color: #ffe28b; }
+    body {
+      margin: 0;
+      font: 1rem system-ui, sans-serif;
+    }
+
+    .hud {
+      position: fixed;
+      inset: 12px 12px auto;
+      z-index: 3;
+      padding: 12px 16px;
+      border-radius: 12px;
+      color: white;
+      background: #182439eb;
+      pointer-events: none;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+
+    p {
+      margin: 4px 0;
+    }
+
+    .powered {
+      color: #ffe28b;
+    }
   </style>
 </head>
+
 <body>
+
   <header class="hud">
     <h1>แมว AR กับการ์ดไอเท็ม</h1>
-    <!-- app.js ใช้ id ทั้งสามด้านล่างเพื่ออัปเดตสถานะการ์ดและข้อความบนจอ -->
-    <p>แมว <b id="cat-status">ยังไม่พบ</b> · ไอเท็ม <b id="item-status">ยังไม่พบ</b> · แมวตัวใหม่ <b id="third-cat-status">ยังไม่พบ</b></p>
-    <p id="message" role="status" aria-live="polite">กำลังเปิดกล้อง…</p>
+
+    <p>
+      แมว <b id="cat-status">ยังไม่พบ</b> ·
+      ไอเท็ม <b id="item-status">ยังไม่พบ</b> ·
+      แมวตัวใหม่ <b id="third-cat-status">ยังไม่พบ</b>
+    </p>
+
+    <p id="message" role="status" aria-live="polite">
+      กำลังเปิดกล้อง…
+    </p>
   </header>
 
-  <!-- ลำดับภาพในไฟล์ .mind: แมวเดิม, ไอเท็มปลา, แมวตัวใหม่ -->
-  <a-scene mindar-image="imageTargetSrc: assets/three-cards.mind?v=bc752924; maxTrack: 3"
-           color-space="sRGB" renderer="colorManagement: true"
-           vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false">
-    <!-- เตรียมไฟล์โมเดล GLB ไว้ให้ a-gltf-model เรียกผ่าน src="#cat-model" -->
+  <!-- รองรับการตรวจจับการ์ดพร้อมกัน 3 ใบ -->
+  <a-scene
+    mindar-image="imageTargetSrc: assets/three-cards.mind?v=bc752924; maxTrack: 3"
+    color-space="sRGB"
+    renderer="colorManagement: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <!-- โหลดโมเดลแมว -->
     <a-assets>
-      <a-asset-item id="cat-model" src="assets/cat.glb"></a-asset-item>
-      <a-asset-item id="third-cat-model" src="assets/cute-cat-animated2.glb"></a-asset-item>
+      <a-asset-item
+        id="cat-model"
+        src="assets/cat.glb">
+      </a-asset-item>
+
+      <a-asset-item
+        id="third-cat-model"
+        src="assets/cute-cat-animated2.glb">
+      </a-asset-item>
     </a-assets>
-    <!-- ปิด look-controls เพื่อให้มุมมอง AR อิงกล้องและการติดตามภาพ -->
-    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-    <!-- แสง ambient ให้แสงทั่วฉาก ส่วน directional ช่วยให้เห็นรูปทรงแมว -->
-    <a-light type="ambient" intensity="0.7"></a-light>
-    <a-light type="directional" intensity="1.2" position="0.5 1 1.5"></a-light>
 
-    <!-- targetIndex: 0 คือภาพแรกที่คอมไพล์ การ์ดแมวเป็นจุดยึดของโมเดลและวงแหวน
-         app.js ฟัง targetFound และ targetLost ของการ์ดใบนี้ผ่าน id="cat-target" -->
-    <a-entity id="cat-target" mindar-image-target="targetIndex: 0">
+    <!-- กล้อง -->
+    <a-camera
+      position="0 0 0"
+      look-controls="enabled: false">
+    </a-camera>
+
+    <!-- แสง -->
+    <a-light
+      type="ambient"
+      intensity="0.7">
+    </a-light>
+
+    <a-light
+      type="directional"
+      intensity="1.2"
+      position="0.5 1 1.5">
+    </a-light>
+
+    <!-- ====================================== -->
+    <!-- การ์ดใบที่ 1 : แมวสีส้ม -->
+    <!-- ====================================== -->
+
+    <a-entity
+      id="cat-target"
+      mindar-image-target="targetIndex: 0">
+
+      <!-- วงพลังแมวคู่ สีม่วง -->
+      <!-- ทำงานเมื่อพบแมวสีส้มและแมวสีขาว -->
+
       <a-entity id="cat-pair-power" visible="false">
-        <a-ring position="0 0 0.04" radius-inner="0.4" radius-outer="0.44"
-                material="shader: flat; color: #ffad25; opacity: 0.8; side: double"
-                animation="property: scale; from: 0.85 0.85 0.85; to: 1.3 1.3 1.3; dur: 760; dir: alternate; loop: true"></a-ring>
-        <a-entity animation="property: rotation; to: 0 0 360; dur: 2200; easing: linear; loop: true">
-          <a-octahedron position="0.48 0 0.08" radius="0.065" material="shader: flat; color: #ffe66d"></a-octahedron>
-          <a-octahedron position="-0.48 0 0.08" radius="0.065" material="shader: flat; color: #ffe66d"></a-octahedron>
-          <a-octahedron position="0 0.48 0.08" radius="0.045" material="shader: flat; color: #ffffff"></a-octahedron>
-          <a-octahedron position="0 -0.48 0.08" radius="0.045" material="shader: flat; color: #ffffff"></a-octahedron>
+
+        <a-ring
+          position="0 0 0.08"
+          radius-inner="0.52"
+          radius-outer="0.57"
+          material="shader: flat; color: #a78bfa; opacity: 0.9; side: double"
+          animation="property: scale;
+                     from: 0.95 0.95 0.95;
+                     to: 1.1 1.1 1.1;
+                     dur: 760;
+                     dir: alternate;
+                     loop: true">
+        </a-ring>
+
+        <!-- เอฟเฟกต์เพชรหมุน -->
+        <a-entity
+          animation="property: rotation;
+                     to: 0 0 360;
+                     dur: 2200;
+                     easing: linear;
+                     loop: true">
+
+          <a-octahedron
+            position="0.48 0 0.08"
+            radius="0.065"
+            material="shader: flat; color: #ffe66d">
+          </a-octahedron>
+
+          <a-octahedron
+            position="-0.48 0 0.08"
+            radius="0.065"
+            material="shader: flat; color: #ffe66d">
+          </a-octahedron>
+
+          <a-octahedron
+            position="0 0.48 0.08"
+            radius="0.045"
+            material="shader: flat; color: #ffffff">
+          </a-octahedron>
+
+          <a-octahedron
+            position="0 -0.48 0.08"
+            radius="0.045"
+            material="shader: flat; color: #ffffff">
+          </a-octahedron>
+
         </a-entity>
+
       </a-entity>
-      <!-- app.js ขยับกลุ่มนี้ขึ้นลง ให้แมวและวงแหวนเคลื่อนพร้อมกันบนการ์ด -->
+
+      <!-- กลุ่มควบคุมการลอยของแมวสีส้ม -->
       <a-entity id="cat-motion">
-        <!-- position วางแมวเทียบกับจุดยึด, scale ย่อโมเดล และ idle คือคลิปที่เล่นวน -->
-        <a-gltf-model src="#cat-model" position="0 -0.3 0" scale="0.5 0.5 0.5"
-                      animation-mixer="clip: idle; loop: repeat"></a-gltf-model>
-        <!-- วงแหวนเริ่มซ่อนอยู่ app.js แสดงเฉพาะตอนแมวได้พลัง -->
-        <a-ring id="power-ring" visible="false" position="0 0 0.025"
-                radius-inner="0.35" radius-outer="0.41"
-                material="shader: flat; color: #ffd04e; side: double"></a-ring>
+
+        <!-- โมเดลแมวสีส้ม -->
+        <a-gltf-model
+          src="#cat-model"
+          position="0 -0.3 0"
+          scale="0.5 0.5 0.5"
+          animation-mixer="clip: idle; loop: repeat">
+        </a-gltf-model>
+
+        <!-- วงพลังอาหาร สีทอง -->
+        <!-- ทำงานเมื่อพบแมวสีส้มและอาหาร -->
+
+        <a-ring
+          id="power-ring"
+          visible="false"
+          position="0 0 0.025"
+          radius-inner="0.30"
+          radius-outer="0.36"
+          material="shader: flat; color: #ffd04e; side: double">
+        </a-ring>
+
       </a-entity>
+
     </a-entity>
 
-    <!-- targetIndex: 1 คือภาพที่สอง เพชรช่วยให้เห็นว่าระบบจับการ์ดปลาได้แล้ว
-         app.js ฟังเหตุการณ์ของการ์ดใบนี้ผ่าน id="item-target" -->
-    <a-entity id="item-target" mindar-image-target="targetIndex: 1">
-      <a-octahedron radius="0.12" position="0 0 0.12"
-                    material="shader: flat; color: #ffb547"></a-octahedron>
+    <!-- ====================================== -->
+    <!-- การ์ดใบที่ 2 : อาหาร -->
+    <!-- ====================================== -->
+
+    <a-entity
+      id="item-target"
+      mindar-image-target="targetIndex: 1">
+
+      <a-octahedron
+        radius="0.12"
+        position="0 0 0.12"
+        material="shader: flat; color: #ffb547">
+      </a-octahedron>
+
     </a-entity>
-    <!-- การ์ดใบที่ 3 แสดงแมวตัวใหม่ได้โดยไม่ต้องส่องสองใบแรก -->
-    <a-entity id="third-cat-target" mindar-image-target="targetIndex: 2">
-      <a-entity id="third-cat-pair-power" visible="false">
-        <a-ring position="0 0 0.04" radius-inner="0.4" radius-outer="0.44"
-                material="shader: flat; color: #94eaff; opacity: 0.8; side: double"
-                animation="property: scale; from: 0.85 0.85 0.85; to: 1.3 1.3 1.3; dur: 760; dir: alternate; loop: true"></a-ring>
-        <a-entity animation="property: rotation; to: 0 0 -360; dur: 2200; easing: linear; loop: true">
-          <a-octahedron position="0.48 0 0.08" radius="0.065" material="shader: flat; color: #94eaff"></a-octahedron>
-          <a-octahedron position="-0.48 0 0.08" radius="0.065" material="shader: flat; color: #94eaff"></a-octahedron>
-          <a-octahedron position="0 0.48 0.08" radius="0.045" material="shader: flat; color: #ffffff"></a-octahedron>
-          <a-octahedron position="0 -0.48 0.08" radius="0.045" material="shader: flat; color: #ffffff"></a-octahedron>
+
+    <!-- ====================================== -->
+    <!-- การ์ดใบที่ 3 : แมวสีขาว -->
+    <!-- ====================================== -->
+
+    <a-entity
+      id="third-cat-target"
+      mindar-image-target="targetIndex: 2">
+
+      <!-- วงพลังแมวคู่ของแมวสีขาว -->
+
+      <a-entity
+        id="third-cat-pair-power"
+        visible="false">
+
+        <a-ring
+          position="0 0 0.04"
+          radius-inner="0.4"
+          radius-outer="0.44"
+          material="shader: flat; color: #a78bfa; opacity: 0.9; side: double"
+          animation="property: scale;
+                     from: 0.85 0.85 0.85;
+                     to: 1.3 1.3 1.3;
+                     dur: 760;
+                     dir: alternate;
+                     loop: true">
+        </a-ring>
+
+        <!-- เอฟเฟกต์เพชรหมุน -->
+        <a-entity
+          animation="property: rotation;
+                     to: 0 0 -360;
+                     dur: 2200;
+                     easing: linear;
+                     loop: true">
+
+          <a-octahedron
+            position="0.48 0 0.08"
+            radius="0.065"
+            material="shader: flat; color: #94eaff">
+          </a-octahedron>
+
+          <a-octahedron
+            position="-0.48 0 0.08"
+            radius="0.065"
+            material="shader: flat; color: #94eaff">
+          </a-octahedron>
+
+          <a-octahedron
+            position="0 0.48 0.08"
+            radius="0.045"
+            material="shader: flat; color: #ffffff">
+          </a-octahedron>
+
+          <a-octahedron
+            position="0 -0.48 0.08"
+            radius="0.045"
+            material="shader: flat; color: #ffffff">
+          </a-octahedron>
+
         </a-entity>
+
       </a-entity>
+
+      <!-- กลุ่มควบคุมการกระโดดของแมวสีขาว -->
       <a-entity id="third-cat-motion">
-        <a-gltf-model src="#third-cat-model" position="0 -0.4 0.1"
-                    rotation="0 180 0" scale="0.9 0.9 0.9"
-                    animation-mixer="clip: tail_wag; loop: repeat"></a-gltf-model>
+
+        <a-gltf-model
+          src="#third-cat-model"
+          position="0 -0.4 0.1"
+          rotation="0 180 0"
+          scale="0.9 0.9 0.9"
+          animation-mixer="clip: tail_wag; loop: repeat">
+        </a-gltf-model>
+
       </a-entity>
+
     </a-entity>
+
   </a-scene>
-  <!-- โหลดหลังประกาศองค์ประกอบทั้งหมด app.js จึงหา id ได้และเชื่อมเหตุการณ์กับเงื่อนไข TODO -->
+
   <script src="app.js"></script>
+
 </body>
 </html>
